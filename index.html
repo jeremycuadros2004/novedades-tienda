@@ -28,15 +28,14 @@
       </nav>
 
       <div class="header-actions">
-        <!-- Botón de acceso / usuario logueado -->
-        <button id="btn-abrir-auth" class="btn-auth">Ingresar</button>
+        <button id="btn-abrir-auth" class="btn-auth" type="button">Ingresar</button>
 
         <div id="user-menu" class="user-pill oculto">
           <span id="user-nombre" class="user-name">Cliente</span>
-          <button id="btn-cerrar-sesion" class="btn-logout" title="Cerrar sesión">Salir</button>
+          <button id="btn-cerrar-sesion" class="btn-logout" type="button" title="Cerrar sesión">Salir</button>
         </div>
 
-        <button id="btn-abrir-carrito" class="btn-carrito" aria-label="Abrir carrito">
+        <button id="btn-abrir-carrito" class="btn-carrito" type="button" aria-label="Abrir carrito">
           Carrito <span id="contador-carrito" class="badge">0</span>
         </button>
       </div>
@@ -48,7 +47,7 @@
     <div class="container hero-content">
       <span class="tag">Lo último, lo mejor, lo tuyo · Envíos a Todo el Perú</span>
       <h1>Novedades prácticas y de tendencia para tu día a día</h1>
-      <p>Tienda 100 % virtual con productos seleccionados para hogar, cocina, auto y más. Calidad verificada y garantía en cada pedido.</p>
+      <p>Tienda 100 % virtual con productos seleccionados para hogar, cocina, auto e infantil. Calidad verificada y garantía en cada pedido.</p>
       <div class="hero-actions">
         <a href="#catalogo" class="btn-primario">Explorar catálogo</a>
         <a href="#garantia" class="btn-secundario">Garantía y envíos</a>
@@ -69,7 +68,7 @@
       </div>
       <div class="beneficio-card">
         <h3>Compra Segura</h3>
-        <p>Inicia sesión con tu cuenta para guardar tu perfil y recibir atención directa en cada pedido.</p>
+        <p>Acceso protegido con Firebase Authentication para identificar tu cuenta y gestionar tus pedidos.</p>
       </div>
     </div>
   </section>
@@ -83,25 +82,25 @@
       </div>
 
       <div class="filtros" id="filtros-categorias">
-        <button class="filtro-btn activo" data-categoria="Todos">Todos</button>
-        <button class="filtro-btn" data-categoria="Hogar">Hogar y Cocina</button>
-        <button class="filtro-btn" data-categoria="Autos">Autos</button>
-        <button class="filtro-btn" data-categoria="Infantil">Infantil</button>
+        <button class="filtro-btn activo" type="button" data-categoria="Todos">Todos</button>
+        <button class="filtro-btn" type="button" data-categoria="Hogar">Hogar y Cocina</button>
+        <button class="filtro-btn" type="button" data-categoria="Autos">Autos</button>
+        <button class="filtro-btn" type="button" data-categoria="Infantil">Infantil</button>
       </div>
     </div>
 
     <div id="grid-productos" class="grid-productos"></div>
   </main>
 
-  <!-- Modal de Login / Registro -->
-  <div id="overlay-auth" class="overlay oculto"></div>
-  <div id="modal-auth" class="modal-auth oculto" role="dialog" aria-modal="true" aria-labelledby="titulo-auth">
+  <!-- Modal principal de Login / Registro (se muestra primero al entrar si no hay sesión) -->
+  <div id="overlay-auth" class="overlay"></div>
+  <div id="modal-auth" class="modal-auth" role="dialog" aria-modal="true" aria-labelledby="titulo-auth">
     <div class="modal-header">
       <div>
-        <h3 id="titulo-auth">Bienvenido a novedades</h3>
-        <p class="modal-sub">Accede para gestionar tus compras de forma segura</p>
+        <h3 id="titulo-auth">Iniciar sesión en novedades</h3>
+        <p class="modal-sub">Accede primero a tu cuenta o continúa como invitado</p>
       </div>
-      <button id="btn-cerrar-auth" class="btn-icono" aria-label="Cerrar">✕</button>
+      <button id="btn-cerrar-auth" class="btn-icono" type="button" aria-label="Continuar como invitado">✕</button>
     </div>
 
     <div class="auth-tabs">
@@ -141,6 +140,8 @@
 
       <button type="submit" id="btn-submit-auth" class="btn-primario btn-full">Iniciar sesión</button>
     </form>
+
+    <button id="btn-invitado" class="btn-invitado" type="button">Entrar como invitado y ver catálogo</button>
   </div>
 
   <!-- Carrito lateral -->
@@ -148,7 +149,7 @@
   <aside id="panel-carrito" class="drawer oculto" aria-label="Carrito de compras">
     <div class="drawer-header">
       <h3>Tu Pedido</h3>
-      <button id="btn-cerrar-carrito" class="btn-icono" aria-label="Cerrar">✕</button>
+      <button id="btn-cerrar-carrito" class="btn-icono" type="button" aria-label="Cerrar">✕</button>
     </div>
 
     <div id="items-carrito" class="drawer-body"></div>
@@ -159,7 +160,7 @@
         <strong id="subtotal-carrito">S/ 0.00</strong>
       </div>
       <p class="nota-envio">* El costo de envío se coordina según tu distrito o ciudad en el Perú.</p>
-      <button id="btn-enviar-whatsapp" class="btn-whatsapp">Pedir por WhatsApp</button>
+      <button id="btn-enviar-whatsapp" class="btn-whatsapp" type="button">Pedir por WhatsApp</button>
     </div>
   </aside>
 
@@ -177,7 +178,6 @@
     </div>
   </footer>
 
-  <!-- Importante: type="module" para que funcionen los imports de Firebase -->
   <script type="module" src="app.js"></script>
 </body>
 </html>
