@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Novedades — Lo último, lo mejor, lo tuyo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- Barra superior -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="#" class="brand">
+        <img src="https://placehold.co/100x100/141224/ffffff?text=N" alt="Logo Novedades" class="brand-logo" />
+        <div class="brand-text">
+          <span class="brand-name">novedades</span>
+          <span class="brand-slogan">lo último, lo mejor, lo tuyo</span>
+        </div>
+      </a>
+
+      <nav class="nav-links">
+        <a href="#catalogo">Catálogo</a>
+        <a href="#garantia">Garantía y Envíos</a>
+      </nav>
+
+      <button id="btn-abrir-carrito" class="btn-carrito" aria-label="Abrir carrito">
+        Carrito <span id="contador-carrito" class="badge">0</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Portada principal -->
+  <section class="hero">
+    <div class="container hero-content">
+      <span class="tag">Lo último, lo mejor, lo tuyo · Envíos a Todo el Perú</span>
+      <h1>Novedades prácticas y de tendencia para tu día a día</h1>
+      <p>Tienda 100 % virtual con productos seleccionados para hogar, cocina, auto y más. Calidad verificada y garantía en cada pedido.</p>
+      <div class="hero-actions">
+        <a href="#catalogo" class="btn-primario">Explorar catálogo</a>
+        <a href="#garantia" class="btn-secundario">Garantía y envíos</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Beneficios / Confianza -->
+  <section id="garantia" class="beneficios">
+    <div class="container grid-beneficios">
+      <div class="beneficio-card">
+        <h3>Envíos a Todo el Perú</h3>
+        <p>Despachos coordinados en Lima y envíos a provincia por agencia con seguimiento.</p>
+      </div>
+      <div class="beneficio-card">
+        <h3>100 % Calidad y Garantía</h3>
+        <p>Artículos probados y respaldados para que compres con total confianza desde casa.</p>
+      </div>
+      <div class="beneficio-card">
+        <h3>Atención Directa</h3>
+        <p>Resuelve tus dudas y confirma tu pedido de forma rápida y directa por WhatsApp.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Catálogo -->
+  <main id="catalogo" class="seccion-catalogo container">
+    <div class="catalogo-header">
+      <div>
+        <h2>Catálogo</h2>
+        <p>Elige lo que necesitas y arma tu pedido en un clic.</p>
+      </div>
+
+      <div class="filtros" id="filtros-categorias">
+        <button class="filtro-btn activo" data-categoria="Todos">Todos</button>
+        <button class="filtro-btn" data-categoria="Hogar">Hogar y Cocina</button>
+        <button class="filtro-btn" data-categoria="Autos">Autos</button>
+        <button class="filtro-btn" data-categoria="Infantil">Infantil</button>
+      </div>
+    </div>
+
+    <div id="grid-productos" class="grid-productos"></div>
+  </main>
+
+  <!-- Carrito lateral -->
+  <div id="overlay-carrito" class="overlay oculto"></div>
+  <aside id="panel-carrito" class="drawer oculto" aria-label="Carrito de compras">
+    <div class="drawer-header">
+      <h3>Tu Pedido</h3>
+      <button id="btn-cerrar-carrito" class="btn-icono" aria-label="Cerrar">✕</button>
+    </div>
+
+    <div id="items-carrito" class="drawer-body"></div>
+
+    <div class="drawer-footer">
+      <div class="fila-total">
+        <span>Subtotal</span>
+        <strong id="subtotal-carrito">S/ 0.00</strong>
+      </div>
+      <p class="nota-envio">* El costo de envío se coordina según tu distrito o ciudad en el Perú.</p>
+      <button id="btn-enviar-whatsapp" class="btn-whatsapp">Pedir por WhatsApp</button>
+    </div>
+  </aside>
+
+  <!-- Pie de página -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img src="https://placehold.co/100x100/141224/ffffff?text=N" alt="Logo Novedades" class="footer-logo" />
+        <div>
+          <strong>novedades</strong>
+          <p>Lo último, lo mejor, lo tuyo · Tienda virtual con envíos a todo el Perú y garantía.</p>
+        </div>
+      </div>
+      <p class="copy">© 2026 Novedades. Todos los derechos reservados.</p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
