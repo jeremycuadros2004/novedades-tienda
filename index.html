@@ -27,9 +27,19 @@
         <a href="#garantia">Garantía y Envíos</a>
       </nav>
 
-      <button id="btn-abrir-carrito" class="btn-carrito" aria-label="Abrir carrito">
-        Carrito <span id="contador-carrito" class="badge">0</span>
-      </button>
+      <div class="header-actions">
+        <!-- Botón de acceso / usuario logueado -->
+        <button id="btn-abrir-auth" class="btn-auth">Ingresar</button>
+
+        <div id="user-menu" class="user-pill oculto">
+          <span id="user-nombre" class="user-name">Cliente</span>
+          <button id="btn-cerrar-sesion" class="btn-logout" title="Cerrar sesión">Salir</button>
+        </div>
+
+        <button id="btn-abrir-carrito" class="btn-carrito" aria-label="Abrir carrito">
+          Carrito <span id="contador-carrito" class="badge">0</span>
+        </button>
+      </div>
     </div>
   </header>
 
@@ -58,8 +68,8 @@
         <p>Artículos probados y respaldados para que compres con total confianza desde casa.</p>
       </div>
       <div class="beneficio-card">
-        <h3>Atención Directa</h3>
-        <p>Resuelve tus dudas y confirma tu pedido de forma rápida y directa por WhatsApp.</p>
+        <h3>Compra Segura</h3>
+        <p>Inicia sesión con tu cuenta para guardar tu perfil y recibir atención directa en cada pedido.</p>
       </div>
     </div>
   </section>
@@ -82,6 +92,56 @@
 
     <div id="grid-productos" class="grid-productos"></div>
   </main>
+
+  <!-- Modal de Login / Registro -->
+  <div id="overlay-auth" class="overlay oculto"></div>
+  <div id="modal-auth" class="modal-auth oculto" role="dialog" aria-modal="true" aria-labelledby="titulo-auth">
+    <div class="modal-header">
+      <div>
+        <h3 id="titulo-auth">Bienvenido a novedades</h3>
+        <p class="modal-sub">Accede para gestionar tus compras de forma segura</p>
+      </div>
+      <button id="btn-cerrar-auth" class="btn-icono" aria-label="Cerrar">✕</button>
+    </div>
+
+    <div class="auth-tabs">
+      <button id="tab-login" class="auth-tab activo" type="button">Iniciar sesión</button>
+      <button id="tab-registro" class="auth-tab" type="button">Crear cuenta</button>
+    </div>
+
+    <button id="btn-google" class="btn-google" type="button">
+      <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
+        <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+        <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+        <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+        <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+      </svg>
+      Continuar con Google
+    </button>
+
+    <div class="divider"><span>o con tu correo</span></div>
+
+    <form id="form-auth" class="form-auth">
+      <div id="grupo-nombre" class="form-grupo oculto">
+        <label for="auth-nombre">Nombre completo</label>
+        <input type="text" id="auth-nombre" placeholder="Ej. Jeremy Rodriguez" />
+      </div>
+
+      <div class="form-grupo">
+        <label for="auth-email">Correo electrónico</label>
+        <input type="email" id="auth-email" placeholder="tucorreo@ejemplo.com" required />
+      </div>
+
+      <div class="form-grupo">
+        <label for="auth-password">Contraseña</label>
+        <input type="password" id="auth-password" placeholder="Mínimo 6 caracteres" required minlength="6" />
+      </div>
+
+      <p id="auth-error" class="auth-error oculto"></p>
+
+      <button type="submit" id="btn-submit-auth" class="btn-primario btn-full">Iniciar sesión</button>
+    </form>
+  </div>
 
   <!-- Carrito lateral -->
   <div id="overlay-carrito" class="overlay oculto"></div>
@@ -117,6 +177,7 @@
     </div>
   </footer>
 
-  <script src="app.js"></script>
+  <!-- Importante: type="module" para que funcionen los imports de Firebase -->
+  <script type="module" src="app.js"></script>
 </body>
 </html>
