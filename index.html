@@ -25,7 +25,6 @@
       <nav class="nav-links">
         <a href="#catalogo">Catálogo</a>
         <a href="#garantia">Garantía y Envíos</a>
-        <a href="#seguridad-info">Seguridad</a>
       </nav>
 
       <div class="header-actions">
@@ -33,8 +32,7 @@
 
         <div id="user-menu" class="user-pill oculto">
           <span id="user-nombre" class="user-name">Cliente</span>
-          <button id="btn-editar-datos" class="btn-edit" type="button" title="Editar mis datos">Editar</button>
-          <button id="btn-cerrar-sesion" class="btn-logout" type="button" title="Borrar datos guardados">Salir</button>
+          <button id="btn-cerrar-sesion" class="btn-logout" type="button" title="Cambiar datos">Salir</button>
         </div>
 
         <button id="btn-abrir-carrito" class="btn-carrito" type="button" aria-label="Abrir carrito">
@@ -49,7 +47,7 @@
     <div class="container hero-content">
       <span class="tag">Lo último, lo mejor, lo tuyo · Envíos a Todo el Perú</span>
       <h1>Novedades prácticas y de tendencia para tu día a día</h1>
-      <p>Tienda 100 % virtual con productos seleccionados para hogar, cocina, auto e infantil. Consulta stock en tiempo real y pide con respaldo.</p>
+      <p>Tienda 100 % virtual con productos seleccionados para hogar, cocina, auto e infantil. Consulta stock en tiempo real y pide con garantía.</p>
       <div class="hero-actions">
         <a href="#catalogo" class="btn-primario">Explorar catálogo</a>
         <a href="#garantia" class="btn-secundario">Garantía y envíos</a>
@@ -66,11 +64,11 @@
       </div>
       <div class="beneficio-card">
         <h3>100 % Calidad y Garantía</h3>
-        <p>Artículos revisados antes del despacho y respaldados ante fallas de fabricación.</p>
+        <p>Artículos probados y respaldados para que compres con total confianza desde casa.</p>
       </div>
       <div class="beneficio-card">
-        <h3>Datos Protegidos y Claros</h3>
-        <p>Solo pedimos lo necesario para tu comprobante (DNI/RUC) y entrega segura.</p>
+        <h3>Boleta o Factura</h3>
+        <p>Registra tu DNI o RUC para emitir tu comprobante y agilizar la entrega de tu pedido.</p>
       </div>
     </div>
   </section>
@@ -104,36 +102,20 @@
     <div id="grid-productos" class="grid-productos"></div>
   </main>
 
-  <!-- Sección de Seguridad y Transparencia -->
-  <section id="seguridad-info" class="seccion-seguridad container">
-    <div class="seguridad-box">
-      <div>
-        <span class="tag">Compra clara y sin fricción</span>
-        <h2>¿Cómo cuidamos tu compra?</h2>
-        <p class="seguridad-sub">Diseñamos un proceso rápido para que compres tranquilo sin contraseñas engorrosas.</p>
-      </div>
-      <ul class="seguridad-lista">
-        <li><strong>Validación inmediata:</strong> Verificamos formatos de DNI (8 dígitos), RUC (11 dígitos), celular (9 dígitos) y correo antes de registrar tu pedido.</li>
-        <li><strong>Control de stock real:</strong> No se permiten cantidades por encima del inventario disponible ni envíos repetidos accidentales.</li>
-        <li><strong>Comprobante y entrega clara:</strong> Confirmas tu zona de entrega (Lima o Provincia) y aceptas las condiciones antes de generar tu orden.</li>
-      </ul>
-    </div>
-  </section>
-
-  <!-- Modal de Identificación de Cliente -->
+  <!-- Modal de Identificación de Cliente (DNI/RUC, Correo y Nombre Completo) -->
   <div id="overlay-auth" class="overlay oculto"></div>
   <div id="modal-auth" class="modal-auth oculto" role="dialog" aria-modal="true" aria-labelledby="titulo-auth">
     <div class="modal-header">
       <div>
-        <h3 id="titulo-auth">Datos del cliente</h3>
-        <p class="modal-sub">Para tu boleta/factura y coordinación rápida de envío</p>
+        <h3 id="titulo-auth">Bienvenido a novedades</h3>
+        <p class="modal-sub">Ingresa tus datos para tu boleta/factura y seguimiento de compra</p>
       </div>
       <button id="btn-cerrar-auth" class="btn-icono" type="button" aria-label="Cerrar">✕</button>
     </div>
 
     <form id="form-auth" class="form-auth" novalidate>
       <div class="form-grupo">
-        <label for="auth-nombre">Nombre completo o razón social *</label>
+        <label for="auth-nombre">Nombre completo *</label>
         <input type="text" id="auth-nombre" placeholder="Ej. Jeremy David Rodriguez Cuadros" required />
       </div>
 
@@ -148,23 +130,11 @@
             type="text"
             id="auth-doc-numero"
             inputmode="numeric"
-            maxlength="8"
+            maxlength="11"
             placeholder="Ej. 74859612"
             required
           />
         </div>
-      </div>
-
-      <div class="form-grupo">
-        <label for="auth-celular">Celular (9 dígitos) *</label>
-        <input
-          type="text"
-          id="auth-celular"
-          inputmode="numeric"
-          maxlength="9"
-          placeholder="Ej. 987654321"
-          required
-        />
       </div>
 
       <div class="form-grupo">
@@ -174,13 +144,13 @@
 
       <p id="auth-error" class="auth-error oculto"></p>
 
-      <button type="submit" class="btn-primario btn-full">Guardar y continuar</button>
+      <button type="submit" class="btn-primario btn-full">Guardar datos y entrar</button>
     </form>
 
-    <button id="btn-invitado" class="btn-invitado" type="button">Continuar como invitado</button>
+    <button id="btn-invitado" class="btn-invitado" type="button">Continuar como invitado sin datos</button>
   </div>
 
-  <!-- Modal Detalle de Producto -->
+  <!-- Modal Detalle de Producto (Características y Stock) -->
   <div id="overlay-detalle" class="overlay oculto"></div>
   <div id="modal-detalle" class="modal-detalle oculto" role="dialog" aria-modal="true" aria-labelledby="detalle-titulo">
     <button id="btn-cerrar-detalle" class="btn-icono btn-cerrar-flotante" type="button" aria-label="Cerrar detalle">✕</button>
@@ -220,7 +190,7 @@
     </div>
   </div>
 
-  <!-- Carrito lateral con envío, términos y confirmación -->
+  <!-- Carrito lateral -->
   <div id="overlay-carrito" class="overlay oculto"></div>
   <aside id="panel-carrito" class="drawer oculto" aria-label="Carrito de compras">
     <div class="drawer-header">
@@ -232,31 +202,12 @@
 
     <div id="items-carrito" class="drawer-body"></div>
 
-    <div class="carrito-envio-box">
-      <div class="form-grupo">
-        <label for="envio-zona">Zona de entrega</label>
-        <select id="envio-zona">
-          <option value="Lima Metropolitana">Lima Metropolitana</option>
-          <option value="Provincia (Agencia)">Provincia (Shalom / Olva / Agencia)</option>
-        </select>
-      </div>
-      <div class="form-grupo">
-        <label for="envio-detalle">Distrito, dirección o agencia *</label>
-        <input type="text" id="envio-detalle" placeholder="Ej. SJM - Av. Los Héroes / Agencia Shalom" />
-      </div>
-      <label class="check-terminos">
-        <input type="checkbox" id="check-acepta-condiciones" />
-        <span>Confirmo mis datos y acepto las condiciones de compra y envío.</span>
-      </label>
-      <p id="carrito-error" class="auth-error oculto"></p>
-    </div>
-
     <div class="drawer-footer">
       <div class="fila-total">
         <span>Subtotal</span>
         <strong id="subtotal-carrito">S/ 0.00</strong>
       </div>
-      <p class="nota-envio">* El costo de envío se coordina según tu destino antes del pago.</p>
+      <p class="nota-envio">* El costo de envío se coordina según tu distrito o ciudad en el Perú.</p>
       <button id="btn-enviar-whatsapp" class="btn-whatsapp" type="button">Confirmar pedido por WhatsApp</button>
     </div>
   </aside>
