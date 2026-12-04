@@ -140,7 +140,7 @@ body {
 .user-pill {
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
+  gap: 0.55rem;
   background: var(--surface-elevated);
   border: 1px solid var(--border);
   padding: 0.35rem 0.45rem 0.35rem 0.85rem;
@@ -155,21 +155,6 @@ body {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.btn-edit {
-  background: rgba(34, 211, 238, 0.14);
-  color: var(--cyan);
-  border: 1px solid rgba(34, 211, 238, 0.3);
-  padding: 0.25rem 0.55rem;
-  border-radius: 999px;
-  font-size: 0.75rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.btn-edit:hover {
-  background: rgba(34, 211, 238, 0.25);
 }
 
 .btn-logout {
@@ -329,7 +314,7 @@ body {
 
 /* Catálogo */
 .seccion-catalogo {
-  padding: 2rem 0 3.5rem;
+  padding: 2rem 0 4.5rem;
 }
 
 .catalogo-header {
@@ -554,45 +539,6 @@ body {
 .btn-agregar:disabled {
   opacity: 0.45;
   cursor: not-allowed;
-}
-
-/* Sección Seguridad */
-.seccion-seguridad {
-  padding-bottom: 4.5rem;
-}
-
-.seguridad-box {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  padding: 1.75rem;
-  display: grid;
-  grid-template-columns: 1fr 1.35fr;
-  gap: 1.5rem;
-  align-items: center;
-}
-
-.seguridad-box h2 {
-  font-size: 1.45rem;
-  margin-bottom: 0.4rem;
-}
-
-.seguridad-sub {
-  color: var(--muted);
-  font-size: 0.92rem;
-}
-
-.seguridad-lista {
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 0.7rem;
-  font-size: 0.88rem;
-  color: var(--muted);
-}
-
-.seguridad-lista strong {
-  color: var(--text);
 }
 
 /* Overlays y Modales */
@@ -863,7 +809,7 @@ body {
   top: 0;
   right: 0;
   width: 100%;
-  max-width: 410px;
+  max-width: 400px;
   height: 100vh;
   background: var(--surface);
   border-left: 1px solid var(--border);
@@ -874,7 +820,7 @@ body {
 }
 
 .drawer-header {
-  padding: 1.1rem 1.25rem;
+  padding: 1.15rem 1.25rem;
   border-bottom: 1px solid var(--border);
   display: flex;
   align-items: center;
@@ -882,7 +828,7 @@ body {
 }
 
 .carrito-cliente-box {
-  padding: 0.7rem 1.25rem;
+  padding: 0.75rem 1.25rem;
   background: var(--bg);
   border-bottom: 1px solid var(--border);
   font-size: 0.82rem;
@@ -896,33 +842,10 @@ body {
 .drawer-body {
   flex: 1;
   overflow-y: auto;
-  padding: 1rem 1.25rem;
+  padding: 1.25rem;
   display: flex;
   flex-direction: column;
-  gap: 0.85rem;
-}
-
-.carrito-envio-box {
-  padding: 0.9rem 1.25rem;
-  border-top: 1px solid var(--border);
-  background: rgba(19, 17, 34, 0.55);
-  display: flex;
-  flex-direction: column;
-  gap: 0.65rem;
-}
-
-.check-terminos {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.5rem;
-  font-size: 0.78rem;
-  color: var(--muted);
-  cursor: pointer;
-}
-
-.check-terminos input {
-  margin-top: 0.15rem;
-  accent-color: var(--primary);
+  gap: 0.9rem;
 }
 
 .item-carrito {
@@ -930,16 +853,16 @@ body {
   justify-content: space-between;
   align-items: center;
   gap: 0.75rem;
-  padding-bottom: 0.75rem;
+  padding-bottom: 0.85rem;
   border-bottom: 1px solid var(--border);
 }
 
 .item-info h4 {
-  font-size: 0.9rem;
+  font-size: 0.92rem;
 }
 
 .item-info p {
-  font-size: 0.82rem;
+  font-size: 0.84rem;
   color: var(--muted);
 }
 
@@ -961,7 +884,7 @@ body {
 }
 
 .drawer-footer {
-  padding: 1.05rem 1.25rem;
+  padding: 1.15rem 1.25rem;
   border-top: 1px solid var(--border);
   background: var(--bg);
 }
@@ -970,13 +893,13 @@ body {
   display: flex;
   justify-content: space-between;
   font-size: 1.05rem;
-  margin-bottom: 0.35rem;
+  margin-bottom: 0.4rem;
 }
 
 .nota-envio {
-  font-size: 0.76rem;
+  font-size: 0.78rem;
   color: var(--muted);
-  margin-bottom: 0.8rem;
+  margin-bottom: 0.9rem;
 }
 
 .btn-whatsapp {
@@ -984,10 +907,10 @@ body {
   background: var(--whatsapp);
   color: #fff;
   border: none;
-  padding: 0.82rem;
+  padding: 0.85rem;
   border-radius: var(--radius);
   font-weight: 600;
-  font-size: 0.92rem;
+  font-size: 0.95rem;
   cursor: pointer;
   transition: background 0.2s;
 }
@@ -1031,9 +954,8 @@ body {
   color: var(--text);
 }
 
-@media (max-width: 760px) {
-  .detalle-grid,
-  .seguridad-box {
+@media (max-width: 720px) {
+  .detalle-grid {
     grid-template-columns: 1fr;
   }
 }
