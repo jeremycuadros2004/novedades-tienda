@@ -1,99 +1,184 @@
-import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
-import {
-  getAuth,
-  GoogleAuthProvider,
-  signInWithPopup,
-  signInWithEmailAndPassword,
-  createUserWithEmailAndPassword,
-  updateProfile,
-  onAuthStateChanged,
-  signOut
-} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
-
-const firebaseConfig = {
-  apiKey: "AIzaSyA8qBBVvd-ai_HhEicuS41CNJWL3JUuXCE",
-  authDomain: "novedades-tienda.firebaseapp.com",
-  projectId: "novedades-tienda",
-  storageBucket: "novedades-tienda.firebasestorage.app",
-  messagingSenderId: "163590457528",
-  appId: "1:163590457528:web:430dee38f35c09ddfb0c4d",
-  measurementId: "G-DWHK50N6BS"
-};
-
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const googleProvider = new GoogleAuthProvider();
-
+// Catálogo con stock real y características técnicas
 const productos = [
   {
     id: 1,
     nombre: "Pistola de Espuma para Lavado",
     categoria: "Autos",
     precio: 59.00,
-    descripcion: "Genera espuma densa para limpieza de autos y motos con conexión práctica.",
-    imagen: "https://placehold.co/600x450/24203d/f8fafc?text=Producto+Autos+1"
+    stock: 12,
+    descripcion: "Genera espuma densa estilo car-wash para limpieza de autos, motos y bicicletas sin rayar la pintura.",
+    caracteristicas: [
+      "Depósito graduado de 900 ml de alta resistencia",
+      "Boquilla regulable de abanico a chorro directo",
+      "Dial de 5 niveles de concentración de espuma",
+      "Conector rápido universal compatible con mangueras domésticas",
+      "Garantía de 30 días por defectos de fábrica"
+    ],
+    imagen: "https://placehold.co/600x450/24203d/f8fafc?text=Pistola+de+Espuma"
   },
   {
     id: 2,
     nombre: "Manguera Expandible de Alta Presión",
     categoria: "Hogar",
     precio: 65.00,
-    descripcion: "Ligera, no se enreda y se expande al abrir el agua para patio o jardín.",
-    imagen: "https://placehold.co/600x450/24203d/f8fafc?text=Producto+Hogar+1"
+    stock: 5,
+    descripcion: "Se expande hasta 3 veces su tamaño al abrir el caño y vuelve a su forma compacta al cerrarlo.",
+    caracteristicas: [
+      "Alcance extendido de hasta 15 metros (50 pies)",
+      "Núcleo interno de látex de doble capa anti-fugas",
+      "Pistola multifunción con 7 modos de riego",
+      "No se dobla, no se enreda y pesa menos de 1 kg",
+      "Incluye adaptadores universales para grifo"
+    ],
+    imagen: "https://placehold.co/600x450/24203d/f8fafc?text=Manguera+Expandible"
   },
   {
     id: 3,
     nombre: "Exprimidor Manual de Alto Rendimiento",
     categoria: "Hogar",
     precio: 29.00,
-    descripcion: "Extrae el jugo rápido y sin esfuerzo, ideal para cocina diaria.",
-    imagen: "https://placehold.co/600x450/24203d/f8fafc?text=Producto+Hogar+2"
+    stock: 18,
+    descripcion: "Extrae hasta la última gota de naranjas, limones o granadas con mínimo esfuerzo.",
+    caracteristicas: [
+      "Cuerpo reforzado de aleación metálica anticorrosión",
+      "Sistema de palanca ergonómica antideslizante",
+      "Filtro interno desmontable fácil de lavar",
+      "Base estable que no maltrata el mesón de cocina"
+    ],
+    imagen: "https://placehold.co/600x450/24203d/f8fafc?text=Exprimidor+Manual"
   },
   {
     id: 4,
     nombre: "Kart / Vehículo Infantil de Paseo",
     categoria: "Infantil",
     precio: 240.00,
-    descripcion: "Diseño estable y resistente para uso recreativo al aire libre.",
-    imagen: "https://placehold.co/600x450/24203d/f8fafc?text=Producto+Infantil+1"
+    stock: 2,
+    descripcion: "Vehículo recreativo a pedales con estructura metálica estable para parques y exteriores.",
+    caracteristicas: [
+      "Chasis de acero reforzado con pintura electrostática",
+      "Asiento ergonómico ajustable en 2 posiciones",
+      "Freno de mano trasero y ruedas de alta tracción",
+      "Recomendado para niños de 3 a 8 años (soporta hasta 35 kg)"
+    ],
+    imagen: "https://placehold.co/600x450/24203d/f8fafc?text=Kart+Infantil"
   }
 ];
 
-const NUMERO_WHATSAPP = "51999999999"; // Reemplaza con tu número real de WhatsApp en Perú
+const NUMERO_WHATSAPP = "51999999999"; // Reemplaza con tu número real en Perú
+const STORAGE_CLIENTE_KEY = "novedades_cliente_v2";
+const COOLDOWN_ENVIO_MS = 10000; // 10 segundos entre envíos para evitar spam accidental
+
 let carrito = [];
 let categoriaActual = "Todos";
-let modoRegistro = false;
-let usuarioActual = null;
-let sesionVerificadaInicial = false;
+let textoBusqueda = "";
+let clienteActual = null;
+let productoDetalleActual = null;
+let cantidadDetalle = 1;
+let ultimoEnvioTimestamp = 0;
 
 // Referencias DOM - Catálogo y Carrito
 const gridProductos = document.getElementById("grid-productos");
 const filtrosContainer = document.getElementById("filtros-categorias");
+const buscadorInput = document.getElementById("buscador-productos");
 const panelCarrito = document.getElementById("panel-carrito");
 const overlayCarrito = document.getElementById("overlay-carrito");
 const itemsCarritoEl = document.getElementById("items-carrito");
+const carritoClienteBox = document.getElementById("carrito-cliente-box");
 const subtotalEl = document.getElementById("subtotal-carrito");
 const contadorEl = document.getElementById("contador-carrito");
+const envioZonaSelect = document.getElementById("envio-zona");
+const envioDetalleInput = document.getElementById("envio-detalle");
+const checkAceptaCondiciones = document.getElementById("check-acepta-condiciones");
+const carritoError = document.getElementById("carrito-error");
 
-// Referencias DOM - Autenticación
+// Referencias DOM - Identificación Cliente
 const btnAbrirAuth = document.getElementById("btn-abrir-auth");
 const userMenu = document.getElementById("user-menu");
 const userNombre = document.getElementById("user-nombre");
+const btnEditarDatos = document.getElementById("btn-editar-datos");
 const btnCerrarSesion = document.getElementById("btn-cerrar-sesion");
 const overlayAuth = document.getElementById("overlay-auth");
 const modalAuth = document.getElementById("modal-auth");
 const btnCerrarAuth = document.getElementById("btn-cerrar-auth");
 const btnInvitado = document.getElementById("btn-invitado");
-const tabLogin = document.getElementById("tab-login");
-const tabRegistro = document.getElementById("tab-registro");
-const grupoNombre = document.getElementById("grupo-nombre");
 const formAuth = document.getElementById("form-auth");
-const btnSubmitAuth = document.getElementById("btn-submit-auth");
 const authError = document.getElementById("auth-error");
-const btnGoogle = document.getElementById("btn-google");
+const authDocTipo = document.getElementById("auth-doc-tipo");
+const authDocNumero = document.getElementById("auth-doc-numero");
+const authCelular = document.getElementById("auth-celular");
+
+// Referencias DOM - Detalle de Producto
+const overlayDetalle = document.getElementById("overlay-detalle");
+const modalDetalle = document.getElementById("modal-detalle");
+const btnCerrarDetalle = document.getElementById("btn-cerrar-detalle");
+const detalleImg = document.getElementById("detalle-img");
+const detalleCat = document.getElementById("detalle-cat");
+const detalleStockBadge = document.getElementById("detalle-stock-badge");
+const detalleTitulo = document.getElementById("detalle-titulo");
+const detallePrecio = document.getElementById("detalle-precio");
+const detalleDesc = document.getElementById("detalle-desc");
+const detalleCaracteristicas = document.getElementById("detalle-caracteristicas");
+const detalleMenos = document.getElementById("detalle-menos");
+const detalleMas = document.getElementById("detalle-mas");
+const detalleCantidadEl = document.getElementById("detalle-cantidad");
+const detalleBtnAgregar = document.getElementById("detalle-btn-agregar");
+
+// === 1. IDENTIFICACIÓN DEL CLIENTE (NOMBRE, DNI/RUC, CELULAR, CORREO) ===
+function cargarClienteGuardado() {
+  try {
+    const guardado = localStorage.getItem(STORAGE_CLIENTE_KEY);
+    if (guardado) {
+      clienteActual = JSON.parse(guardado);
+    }
+  } catch (e) {
+    clienteActual = null;
+  }
+  actualizarUIUsuario();
+
+  if (!clienteActual) {
+    abrirModalAuth();
+  }
+}
+
+function actualizarUIUsuario() {
+  if (clienteActual) {
+    btnAbrirAuth.classList.add("oculto");
+    userMenu.classList.remove("oculto");
+    const primerNombre = clienteActual.nombre.trim().split(" ")[0];
+    userNombre.textContent = `${primerNombre} · ${clienteActual.docTipo}`;
+    carritoClienteBox.innerHTML = `
+      <strong>Cliente:</strong> ${clienteActual.nombre}<br>
+      <strong>${clienteActual.docTipo}:</strong> ${clienteActual.docNumero} · <strong>Cel:</strong> ${clienteActual.celular}<br>
+      <strong>Correo:</strong> ${clienteActual.email}
+    `;
+  } else {
+    btnAbrirAuth.classList.remove("oculto");
+    userMenu.classList.add("oculto");
+    carritoClienteBox.innerHTML = `
+      Comprando como <strong>Invitado</strong> ·
+      <a href="#" id="link-identificar-carrito" style="color: var(--cyan);">Registrar DNI/RUC</a>
+    `;
+    const link = document.getElementById("link-identificar-carrito");
+    if (link) {
+      link.addEventListener("click", (e) => {
+        e.preventDefault();
+        cerrarCarrito();
+        abrirModalAuth();
+      });
+    }
+  }
+}
 
 function abrirModalAuth() {
   authError.classList.add("oculto");
+  if (clienteActual) {
+    document.getElementById("auth-nombre").value = clienteActual.nombre;
+    authDocTipo.value = clienteActual.docTipo;
+    authDocNumero.maxLength = clienteActual.docTipo === "DNI" ? 8 : 11;
+    authDocNumero.value = clienteActual.docNumero;
+    authCelular.value = clienteActual.celular || "";
+    document.getElementById("auth-email").value = clienteActual.email;
+  }
   modalAuth.classList.remove("oculto");
   overlayAuth.classList.remove("oculto");
 }
@@ -103,95 +188,77 @@ function cerrarModalAuth() {
   overlayAuth.classList.add("oculto");
 }
 
-function mostrarErrorAuth(codigo) {
-  const mensajes = {
-    "auth/invalid-credential": "Correo o contraseña incorrectos.",
-    "auth/user-not-found": "No existe una cuenta con ese correo.",
-    "auth/wrong-password": "Contraseña incorrecta.",
-    "auth/email-already-in-use": "Ese correo ya está registrado. Inicia sesión.",
-    "auth/weak-password": "La contraseña debe tener al menos 6 caracteres.",
-    "auth/popup-closed-by-user": "Se cerró la ventana de Google antes de completar el acceso.",
-    "auth/unauthorized-domain": "Agrega jeremycuadros2004.github.io en Firebase > Authentication > Settings."
-  };
-  authError.textContent = mensajes[codigo] || "Ocurrió un error al autenticar. Revisa tus datos.";
-  authError.classList.remove("oculto");
-}
-
-tabLogin.addEventListener("click", () => {
-  modoRegistro = false;
-  tabLogin.classList.add("activo");
-  tabRegistro.classList.remove("activo");
-  grupoNombre.classList.add("oculto");
-  btnSubmitAuth.textContent = "Iniciar sesión";
-  authError.classList.add("oculto");
+authDocNumero.addEventListener("input", () => {
+  const max = authDocTipo.value === "DNI" ? 8 : 11;
+  authDocNumero.value = authDocNumero.value.replace(/\D/g, "").slice(0, max);
 });
 
-tabRegistro.addEventListener("click", () => {
-  modoRegistro = true;
-  tabRegistro.classList.add("activo");
-  tabLogin.classList.remove("activo");
-  grupoNombre.classList.remove("oculto");
-  btnSubmitAuth.textContent = "Crear mi cuenta";
-  authError.classList.add("oculto");
+authDocTipo.addEventListener("change", () => {
+  const max = authDocTipo.value === "DNI" ? 8 : 11;
+  authDocNumero.maxLength = max;
+  authDocNumero.placeholder = authDocTipo.value === "DNI" ? "Ej. 74859612" : "Ej. 20601234567";
+  authDocNumero.value = authDocNumero.value.slice(0, max);
 });
 
-btnGoogle.addEventListener("click", async () => {
-  try {
-    authError.classList.add("oculto");
-    await signInWithPopup(auth, googleProvider);
-    cerrarModalAuth();
-  } catch (error) {
-    mostrarErrorAuth(error.code);
-  }
+authCelular.addEventListener("input", () => {
+  authCelular.value = authCelular.value.replace(/\D/g, "").slice(0, 9);
 });
 
-formAuth.addEventListener("submit", async (e) => {
+formAuth.addEventListener("submit", (e) => {
   e.preventDefault();
   authError.classList.add("oculto");
 
-  const email = document.getElementById("auth-email").value.trim();
-  const password = document.getElementById("auth-password").value;
   const nombre = document.getElementById("auth-nombre").value.trim();
+  const docTipo = authDocTipo.value;
+  const docNumero = authDocNumero.value.trim();
+  const celular = authCelular.value.trim();
+  const email = document.getElementById("auth-email").value.trim();
 
-  try {
-    if (modoRegistro) {
-      const cred = await createUserWithEmailAndPassword(auth, email, password);
-      if (nombre) {
-        await updateProfile(cred.user, { displayName: nombre });
-      }
-      userNombre.textContent = (nombre || email.split("@")[0]).split(" ")[0];
-    } else {
-      await signInWithEmailAndPassword(auth, email, password);
-    }
-    formAuth.reset();
-    cerrarModalAuth();
-  } catch (error) {
-    mostrarErrorAuth(error.code);
+  if (nombre.length < 3) {
+    authError.textContent = "Ingresa tu nombre completo o razón social.";
+    authError.classList.remove("oculto");
+    return;
   }
+
+  if (docTipo === "DNI" && docNumero.length !== 8) {
+    authError.textContent = "El DNI debe tener exactamente 8 dígitos.";
+    authError.classList.remove("oculto");
+    return;
+  }
+
+  if (docTipo === "RUC" && docNumero.length !== 11) {
+    authError.textContent = "El RUC debe tener exactamente 11 dígitos.";
+    authError.classList.remove("oculto");
+    return;
+  }
+
+  if (celular.length !== 9) {
+    authError.textContent = "El celular debe tener 9 dígitos (formato Perú).";
+    authError.classList.remove("oculto");
+    return;
+  }
+
+  const emailValido = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  if (!emailValido) {
+    authError.textContent = "Ingresa un correo electrónico válido.";
+    authError.classList.remove("oculto");
+    return;
+  }
+
+  clienteActual = { nombre, docTipo, docNumero, celular, email };
+  localStorage.setItem(STORAGE_CLIENTE_KEY, JSON.stringify(clienteActual));
+  actualizarUIUsuario();
+  cerrarModalAuth();
 });
 
-btnCerrarSesion.addEventListener("click", async () => {
-  await signOut(auth);
+btnEditarDatos.addEventListener("click", abrirModalAuth);
+
+btnCerrarSesion.addEventListener("click", () => {
+  localStorage.removeItem(STORAGE_CLIENTE_KEY);
+  clienteActual = null;
+  formAuth.reset();
+  actualizarUIUsuario();
   abrirModalAuth();
-});
-
-onAuthStateChanged(auth, (user) => {
-  usuarioActual = user;
-  if (user) {
-    btnAbrirAuth.classList.add("oculto");
-    userMenu.classList.remove("oculto");
-    const nombreMostrar = user.displayName || user.email.split("@")[0];
-    userNombre.textContent = nombreMostrar.split(" ")[0];
-    cerrarModalAuth();
-  } else {
-    btnAbrirAuth.classList.remove("oculto");
-    userMenu.classList.add("oculto");
-    // Mostrar el login al cargar por primera vez si no hay sesión activa
-    if (!sesionVerificadaInicial) {
-      abrirModalAuth();
-    }
-  }
-  sesionVerificadaInicial = true;
 });
 
 btnAbrirAuth.addEventListener("click", abrirModalAuth);
@@ -199,57 +266,182 @@ btnCerrarAuth.addEventListener("click", cerrarModalAuth);
 btnInvitado.addEventListener("click", cerrarModalAuth);
 overlayAuth.addEventListener("click", cerrarModalAuth);
 
-// === CATÁLOGO Y CARRITO ===
-function renderProductos() {
-  const filtrados = categoriaActual === "Todos"
-    ? productos
-    : productos.filter(p => p.categoria === categoriaActual);
-
-  gridProductos.innerHTML = filtrados.map(prod => `
-    <article class="card-producto">
-      <div class="card-img-wrap">
-        <img src="${prod.imagen}" alt="${prod.nombre}" loading="lazy" />
-      </div>
-      <div class="card-body">
-        <span class="card-cat">${prod.categoria}</span>
-        <h3 class="card-titulo">${prod.nombre}</h3>
-        <p class="card-desc">${prod.descripcion}</p>
-        <div class="card-footer">
-          <span class="card-precio">S/ ${prod.precio.toFixed(2)}</span>
-          <button class="btn-agregar" type="button" data-id="${prod.id}">Agregar</button>
-        </div>
-      </div>
-    </article>
-  `).join("");
+// === 2. CATÁLOGO Y VISTA DETALLADA DE PRODUCTO ===
+function obtenerStockInfo(stock) {
+  if (stock <= 0) {
+    return { texto: "Agotado", clase: "stock-agotado" };
+  }
+  if (stock <= 5) {
+    return { texto: `¡Últimas ${stock} unid.!`, clase: "stock-bajo" };
+  }
+  return { texto: `Stock: ${stock} unid.`, clase: "stock-ok" };
 }
 
-gridProductos.addEventListener("click", (e) => {
-  if (!e.target.classList.contains("btn-agregar")) return;
-  const id = Number(e.target.dataset.id);
-  agregarAlCarrito(id);
-});
+function renderProductos() {
+  const filtrados = productos.filter((p) => {
+    const coincideCat = categoriaActual === "Todos" || p.categoria === categoriaActual;
+    const termino = textoBusqueda.toLowerCase();
+    const coincideTexto =
+      p.nombre.toLowerCase().includes(termino) ||
+      p.descripcion.toLowerCase().includes(termino) ||
+      p.categoria.toLowerCase().includes(termino) ||
+      p.caracteristicas.some((c) => c.toLowerCase().includes(termino));
+    return coincideCat && coincideTexto;
+  });
 
-function agregarAlCarrito(id) {
-  const prod = productos.find(p => p.id === id);
+  if (filtrados.length === 0) {
+    gridProductos.innerHTML = `<p style="color: var(--muted);">No encontramos productos con ese filtro o búsqueda.</p>`;
+    return;
+  }
+
+  gridProductos.innerHTML = filtrados.map((prod) => {
+    const stockInfo = obtenerStockInfo(prod.stock);
+    return `
+      <article class="card-producto">
+        <div class="card-img-wrap" data-ver="${prod.id}">
+          <span class="card-stock-pill ${stockInfo.clase}">${stockInfo.texto}</span>
+          <img src="${prod.imagen}" alt="${prod.nombre}" loading="lazy" />
+        </div>
+        <div class="card-body">
+          <span class="card-cat">${prod.categoria}</span>
+          <h3 class="card-titulo" data-ver="${prod.id}">${prod.nombre}</h3>
+          <p class="card-desc">${prod.descripcion}</p>
+          <div class="card-footer">
+            <span class="card-precio">S/ ${prod.precio.toFixed(2)}</span>
+            <div class="card-acciones">
+              <button class="btn-ver" type="button" data-ver="${prod.id}">Ver detalle</button>
+              <button class="btn-agregar" type="button" data-id="${prod.id}" ${prod.stock <= 0 ? "disabled" : ""}>
+                ${prod.stock <= 0 ? "Agotado" : "Agregar"}
+              </button>
+            </div>
+          </div>
+        </div>
+      </article>
+    `;
+  }).join("");
+}
+
+function abrirDetalleProducto(id) {
+  const prod = productos.find((p) => p.id === id);
   if (!prod) return;
 
-  const existente = carrito.find(item => item.id === id);
-  if (existente) {
-    existente.cantidad += 1;
-  } else {
-    carrito.push({ ...prod, cantidad: 1 });
+  productoDetalleActual = prod;
+  cantidadDetalle = 1;
+
+  const stockInfo = obtenerStockInfo(prod.stock);
+  detalleImg.src = prod.imagen;
+  detalleImg.alt = prod.nombre;
+  detalleCat.textContent = prod.categoria;
+  detalleStockBadge.textContent = stockInfo.texto;
+  detalleStockBadge.className = `stock-badge ${stockInfo.clase}`;
+  detalleTitulo.textContent = prod.nombre;
+  detallePrecio.textContent = `S/ ${prod.precio.toFixed(2)}`;
+  detalleDesc.textContent = prod.descripcion;
+  detalleCantidadEl.textContent = cantidadDetalle;
+
+  detalleCaracteristicas.innerHTML = prod.caracteristicas
+    .map((item) => `<li>${item}</li>`)
+    .join("");
+
+  detalleBtnAgregar.disabled = prod.stock <= 0;
+  detalleBtnAgregar.textContent = prod.stock <= 0 ? "Producto agotado" : "Agregar al carrito";
+
+  modalDetalle.classList.remove("oculto");
+  overlayDetalle.classList.remove("oculto");
+}
+
+function cerrarDetalleProducto() {
+  modalDetalle.classList.add("oculto");
+  overlayDetalle.classList.add("oculto");
+  productoDetalleActual = null;
+}
+
+detalleMenos.addEventListener("click", () => {
+  if (cantidadDetalle > 1) {
+    cantidadDetalle -= 1;
+    detalleCantidadEl.textContent = cantidadDetalle;
   }
+});
+
+detalleMas.addEventListener("click", () => {
+  if (!productoDetalleActual) return;
+  if (cantidadDetalle < productoDetalleActual.stock) {
+    cantidadDetalle += 1;
+    detalleCantidadEl.textContent = cantidadDetalle;
+  } else {
+    alert(`Solo hay ${productoDetalleActual.stock} unidades disponibles en stock.`);
+  }
+});
+
+detalleBtnAgregar.addEventListener("click", () => {
+  if (!productoDetalleActual) return;
+  agregarAlCarrito(productoDetalleActual.id, cantidadDetalle);
+  cerrarDetalleProducto();
+});
+
+btnCerrarDetalle.addEventListener("click", cerrarDetalleProducto);
+overlayDetalle.addEventListener("click", cerrarDetalleProducto);
+
+gridProductos.addEventListener("click", (e) => {
+  const verEl = e.target.closest("[data-ver]");
+  if (verEl) {
+    abrirDetalleProducto(Number(verEl.dataset.ver));
+    return;
+  }
+
+  if (e.target.classList.contains("btn-agregar")) {
+    const id = Number(e.target.dataset.id);
+    agregarAlCarrito(id, 1);
+  }
+});
+
+// === 3. CARRITO, ENVÍO Y CONFIRMACIÓN SEGURA ===
+function mostrarErrorCarrito(msg) {
+  carritoError.textContent = msg;
+  carritoError.classList.remove("oculto");
+}
+
+function limpiarErrorCarrito() {
+  carritoError.classList.add("oculto");
+}
+
+function agregarAlCarrito(id, cantidad = 1) {
+  const prod = productos.find((p) => p.id === id);
+  if (!prod || prod.stock <= 0) return;
+
+  limpiarErrorCarrito();
+  const existente = carrito.find((item) => item.id === id);
+  const cantidadActualEnCarrito = existente ? existente.cantidad : 0;
+
+  if (cantidadActualEnCarrito + cantidad > prod.stock) {
+    alert(`Stock máximo alcanzado: solo tenemos ${prod.stock} unidades de "${prod.nombre}".`);
+    return;
+  }
+
+  if (existente) {
+    existente.cantidad += cantidad;
+  } else {
+    carrito.push({ ...prod, cantidad });
+  }
+
   actualizarCarrito();
   abrirCarrito();
 }
 
 function cambiarCantidad(id, delta) {
-  const item = carrito.find(i => i.id === id);
-  if (!item) return;
+  const item = carrito.find((i) => i.id === id);
+  const prod = productos.find((p) => p.id === id);
+  if (!item || !prod) return;
+
+  limpiarErrorCarrito();
+  if (delta > 0 && item.cantidad + delta > prod.stock) {
+    alert(`Solo quedan ${prod.stock} unidades disponibles.`);
+    return;
+  }
 
   item.cantidad += delta;
   if (item.cantidad <= 0) {
-    carrito = carrito.filter(i => i.id !== id);
+    carrito = carrito.filter((i) => i.id !== id);
   }
   actualizarCarrito();
 }
@@ -266,11 +458,11 @@ function actualizarCarrito() {
     return;
   }
 
-  itemsCarritoEl.innerHTML = carrito.map(item => `
+  itemsCarritoEl.innerHTML = carrito.map((item) => `
     <div class="item-carrito">
       <div class="item-info">
         <h4>${item.nombre}</h4>
-        <p>S/ ${(item.precio * item.cantidad).toFixed(2)}</p>
+        <p>S/ ${(item.precio * item.cantidad).toFixed(2)} · (Stock: ${item.stock})</p>
       </div>
       <div class="item-controles">
         <button class="btn-cant" type="button" data-id="${item.id}" data-delta="-1">-</button>
@@ -301,9 +493,14 @@ function cerrarCarrito() {
 filtrosContainer.addEventListener("click", (e) => {
   if (!e.target.classList.contains("filtro-btn")) return;
 
-  document.querySelectorAll(".filtro-btn").forEach(btn => btn.classList.remove("activo"));
+  document.querySelectorAll(".filtro-btn").forEach((btn) => btn.classList.remove("activo"));
   e.target.classList.add("activo");
   categoriaActual = e.target.dataset.categoria;
+  renderProductos();
+});
+
+buscadorInput.addEventListener("input", (e) => {
+  textoBusqueda = e.target.value.trim();
   renderProductos();
 });
 
@@ -312,29 +509,64 @@ document.getElementById("btn-cerrar-carrito").addEventListener("click", cerrarCa
 overlayCarrito.addEventListener("click", cerrarCarrito);
 
 document.getElementById("btn-enviar-whatsapp").addEventListener("click", () => {
-  if (carrito.length === 0) {
-    alert("Agrega al menos un producto antes de enviar tu pedido.");
+  limpiarErrorCarrito();
+
+  const ahora = Date.now();
+  if (ahora - ultimoEnvioTimestamp < COOLDOWN_ENVIO_MS) {
+    const faltan = Math.ceil((COOLDOWN_ENVIO_MS - (ahora - ultimoEnvioTimestamp)) / 1000);
+    mostrarErrorCarrito(`Espera ${faltan}s antes de enviar otro pedido.`);
     return;
   }
 
-  const cliente = usuarioActual
-    ? `${usuarioActual.displayName || "Cliente registrado"} (${usuarioActual.email})`
-    : "Invitado";
+  if (carrito.length === 0) {
+    mostrarErrorCarrito("Agrega al menos un producto antes de confirmar tu pedido.");
+    return;
+  }
 
-  let mensaje = `Hola, quisiera realizar el siguiente pedido:\n*Cliente:* ${cliente}\n\n`;
+  // Revalidar stock actual en cada ítem antes de enviar
+  for (const item of carrito) {
+    const prodReal = productos.find((p) => p.id === item.id);
+    if (!prodReal || item.cantidad > prodReal.stock) {
+      mostrarErrorCarrito(`Revisa la cantidad de "${item.nombre}" según su stock disponible.`);
+      return;
+    }
+  }
+
+  const zonaEnvio = envioZonaSelect.value;
+  const detalleEnvio = envioDetalleInput.value.trim();
+  if (detalleEnvio.length < 4) {
+    mostrarErrorCarrito("Indica tu distrito, dirección o agencia de envío.");
+    envioDetalleInput.focus();
+    return;
+  }
+
+  if (!checkAceptaCondiciones.checked) {
+    mostrarErrorCarrito("Debes confirmar tus datos y aceptar las condiciones de compra.");
+    return;
+  }
+
+  ultimoEnvioTimestamp = ahora;
+
+  const datosCliente = clienteActual
+    ? `*Cliente:* ${clienteActual.nombre}\n*${clienteActual.docTipo}:* ${clienteActual.docNumero}\n*Celular:* ${clienteActual.celular}\n*Correo:* ${clienteActual.email}`
+    : `*Cliente:* Invitado`;
+
+  let mensaje = `Hola *novedades*, quisiera confirmar el siguiente pedido:\n\n${datosCliente}\n*Entrega:* ${zonaEnvio} — ${detalleEnvio}\n\n*Detalle del pedido:*\n`;
   let subtotal = 0;
 
-  carrito.forEach(item => {
+  carrito.forEach((item) => {
     const totalItem = item.precio * item.cantidad;
     subtotal += totalItem;
     mensaje += `• ${item.nombre} (x${item.cantidad}) - S/ ${totalItem.toFixed(2)}\n`;
   });
 
-  mensaje += `\n*Subtotal: S/ ${subtotal.toFixed(2)}*\nEnvío: A coordinar (Lima / Provincia)`;
+  mensaje += `\n*Subtotal: S/ ${subtotal.toFixed(2)}*\n*Comprobante:* ${clienteActual?.docTipo === "RUC" ? "Factura" : "Boleta / Nota"}`;
 
   const url = `https://wa.me/${NUMERO_WHATSAPP}?text=${encodeURIComponent(mensaje)}`;
   window.open(url, "_blank");
 });
 
+// Inicializar tienda
+cargarClienteGuardado();
 renderProductos();
 actualizarCarrito();
