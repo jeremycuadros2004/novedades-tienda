@@ -971,3 +971,43 @@ body {
     grid-template-columns: 1fr;
   }
 }
+
+/* ===== Banner de ofertas ===== */
+.banner{position:relative;overflow:hidden;background:linear-gradient(120deg,#2a0a1c,#7a1230)}
+.banner-slides{position:relative;min-height:340px}
+.banner-slide{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;gap:24px;padding:32px max(20px,calc((100% - 1120px)/2));opacity:0;visibility:hidden;transition:opacity .5s}
+.banner-slide.activa{opacity:1;visibility:visible}
+.banner-txt h1,.banner-txt h2{font-size:clamp(1.8rem,4vw,3rem);margin:0 0 12px;color:#fff;line-height:1.1}
+.banner-txt p{color:#f4d9e0;margin:0 0 18px}
+.banner-oferta{display:flex;align-items:stretch;border-radius:6px;overflow:hidden;width:max-content;max-width:100%}
+.oferta-precio{background:#b6e63a;color:#14210a;padding:8px 14px;font-weight:800;font-size:1.6rem}
+.oferta-precio small{display:block;font-size:.65rem;font-weight:600}
+.oferta-normal{background:#f1f5f9;color:#334155;padding:8px 12px;display:flex;align-items:center;font-size:.85rem}
+.banner-img{max-height:290px;max-width:45%;object-fit:contain;border-radius:12px}
+.banner-dots{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);display:flex;gap:8px}
+.banner-dots button{width:10px;height:10px;border-radius:50%;border:0;background:rgba(255,255,255,.4);padding:0;cursor:pointer}
+.banner-dots button.activa{background:#fff;width:26px;border-radius:6px}
+
+/* ===== Precio con descuento ===== */
+.precio-antes{color:#94a3b8;font-size:.8em;font-weight:400}
+.badge-off{background:#16a34a;color:#fff;font-size:.65em;font-weight:700;padding:2px 6px;border-radius:4px;vertical-align:middle}
+
+/* ===== Ficha de producto: galería + video ===== */
+.detalle-img-wrap{display:flex;gap:10px;align-items:flex-start}
+.detalle-thumbs{display:flex;flex-direction:column;gap:8px}
+.thumb{width:56px;height:56px;padding:0;border:2px solid transparent;border-radius:8px;overflow:hidden;background:#1a1730;cursor:pointer;color:#fff}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb.activa{border-color:#3b82f6}
+.thumb-video{font-size:1.2rem}
+.detalle-stage{flex:1;min-width:0}
+.detalle-stage img{width:100%;border-radius:12px;display:block}
+.detalle-video iframe,.detalle-video video{width:100%;aspect-ratio:16/9;border:0;border-radius:12px;background:#000}
+.detalle-video.oculto,#detalle-img.oculto{display:none!important}
+.detalle-meta{color:#94a3b8;font-size:.85rem;margin:0 0 4px}
+@media (max-width:640px){
+  .banner-slide{flex-direction:column;justify-content:center;text-align:center}
+  .banner-slides{min-height:480px}.banner-img{max-width:70%;max-height:170px}
+  .banner-oferta{margin:auto}
+  .detalle-img-wrap{flex-direction:column-reverse}.detalle-thumbs{flex-direction:row;flex-wrap:wrap}
+}
+@media (prefers-reduced-motion:reduce){.banner-slide{transition:none}}
