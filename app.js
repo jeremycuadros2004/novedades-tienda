@@ -1,68 +1,103 @@
 // Catálogo con stock real y características técnicas
-const productos = [
-  {
-    id: 1,
-    nombre: "Pistola de Espuma para Lavado",
-    categoria: "Autos",
-    precio: 59.00,
-    stock: 12,
-    descripcion: "Genera espuma densa estilo car-wash para limpieza de autos, motos y bicicletas sin rayar la pintura.",
-    caracteristicas: [
-      "Depósito graduado de 900 ml de alta resistencia",
-      "Boquilla regulable de abanico a chorro directo",
-      "Dial de 5 niveles de concentración de espuma",
-      "Conector rápido universal compatible con mangueras domésticas",
-      "Garantía de 30 días por defectos de fábrica"
-    ],
-    imagen: "https://placehold.co/600x450/24203d/f8fafc?text=Pistola+de+Espuma"
-  },
-  {
-    id: 2,
-    nombre: "Manguera Expandible de Alta Presión",
-    categoria: "Hogar",
-    precio: 65.00,
-    stock: 5,
-    descripcion: "Se expande hasta 3 veces su tamaño al abrir el caño y vuelve a su forma compacta al cerrarlo.",
-    caracteristicas: [
-      "Alcance extendido de hasta 15 metros (50 pies)",
-      "Núcleo interno de látex de doble capa anti-fugas",
-      "Pistola multifunción con 7 modos de riego",
-      "No se dobla, no se enreda y pesa menos de 1 kg",
-      "Incluye adaptadores universales para grifo"
-    ],
-    imagen: "https://placehold.co/600x450/24203d/f8fafc?text=Manguera+Expandible"
-  },
-  {
-    id: 3,
-    nombre: "Exprimidor Manual de Alto Rendimiento",
-    categoria: "Hogar",
-    precio: 29.00,
-    stock: 18,
-    descripcion: "Extrae hasta la última gota de naranjas, limones o granadas con mínimo esfuerzo.",
-    caracteristicas: [
-      "Cuerpo reforzado de aleación metálica anticorrosión",
-      "Sistema de palanca ergonómica antideslizante",
-      "Filtro interno desmontable fácil de lavar",
-      "Base estable que no maltrata el mesón de cocina"
-    ],
-    imagen: "https://placehold.co/600x450/24203d/f8fafc?text=Exprimidor+Manual"
-  },
-  {
-    id: 4,
-    nombre: "Kart / Vehículo Infantil de Paseo",
-    categoria: "Infantil",
-    precio: 240.00,
-    stock: 2,
-    descripcion: "Vehículo recreativo a pedales con estructura metálica estable para parques y exteriores.",
-    caracteristicas: [
-      "Chasis de acero reforzado con pintura electrostática",
-      "Asiento ergonómico ajustable en 2 posiciones",
-      "Freno de mano trasero y ruedas de alta tracción",
-      "Recomendado para niños de 3 a 8 años (soporta hasta 35 kg)"
-    ],
-    imagen: "https://placehold.co/600x450/24203d/f8fafc?text=Kart+Infantil"
-  }
-];
+let productos = []; // se cargan desde la base de datos
+
+// Escapa texto para insertarlo de forma segura en HTML (previene XSS)
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const urlSegura = (u) => (/^https:\/\//i.test(u) ? u : "");
+const descuento = (p) => (p.precio_anterior && p.precio_anterior > p.precio ? Math.round((1 - p.precio / p.precio_anterior) * 100) : 0);
+const precioHTML = (p) => {
+  const d = descuento(p);
+  return (d ? `<s class="precio-antes">S/ ${Number(p.precio_anterior).toFixed(0)}</s> ` : "") +
+    `S/ ${p.precio.toFixed(2)}` + (d ? ` <span class="badge-off">${d}% OFF</span>` : "");
+};
+const detalleThumbs = document.getElementById("detalle-thumbs");
+const detalleVideo = document.getElementById("detalle-video");
+
+function videoEmbed(url) {
+  if (!/^https:\/\//i.test(url || "")) return null;
+  const yt = url.match(/^https:\/\/(?:www\.)?(?:youtube\.com\/(?:watch\?v=|shorts\/)|youtu\.be\/)([\w-]{11})/i);
+  if (yt) return { tipo: "yt", src: `https://www.youtube-nocookie.com/embed/${yt[1]}` };
+  if (/\.(mp4|webm)(\?.*)?$/i.test(url)) return { tipo: "file", src: url };
+  return null;
+}
+
+function armarGaleria(prod) {
+  const fotos = (prod.imagenes && prod.imagenes.length ? prod.imagenes : [prod.imagen]).map(urlSegura).filter(Boolean);
+  const video = videoEmbed(prod.video_url);
+  const nuevaThumb = (contenido, etiqueta, clase, i) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = clase; b.setAttribute("aria-label", etiqueta);
+    b.append(contenido); b.onclick = () => mostrar(i); detalleThumbs.append(b);
+  };
+  const mostrar = (i) => {
+    const esVideo = video && i === fotos.length;
+    detalleVideo.replaceChildren();
+    detalleVideo.classList.toggle("oculto", !esVideo);
+    detalleImg.classList.toggle("oculto", !!esVideo);
+    if (esVideo) {
+      const m = document.createElement(video.tipo === "yt" ? "iframe" : "video");
+      m.src = video.src;
+      if (video.tipo === "yt") {
+        m.title = `Video de ${prod.nombre}`; m.loading = "lazy"; m.allowFullscreen = true;
+        m.allow = "encrypted-media; picture-in-picture"; m.referrerPolicy = "strict-origin-when-cross-origin";
+      } else { m.controls = true; m.playsInline = true; m.preload = "metadata"; }
+      detalleVideo.append(m);
+    } else { detalleImg.src = fotos[i] || ""; detalleImg.alt = prod.nombre; }
+    [...detalleThumbs.children].forEach((b, k) => b.classList.toggle("activa", k === i));
+  };
+  detalleThumbs.replaceChildren();
+  fotos.forEach((src, i) => {
+    const im = document.createElement("img"); im.src = src; im.alt = "";
+    nuevaThumb(im, `Ver imagen ${i + 1}`, "thumb", i);
+  });
+  if (video) nuevaThumb(document.createTextNode("▶"), "Ver video del producto", "thumb thumb-video", fotos.length);
+  mostrar(0);
+}
+
+// === BANNER DE OFERTAS (productos marcados como "destacado" en el panel) ===
+function renderBanner() {
+  const slidesEl = document.getElementById("banner-slides");
+  const dotsEl = document.getElementById("banner-dots");
+  const destacados = productos.filter((p) => p.destacado && p.stock > 0);
+  const slides = [`<div class="banner-slide"><div class="banner-txt"><h1>Novedades para tu hogar</h1>
+      <p>Lo último, lo mejor, lo tuyo · Envíos a todo el Perú</p><a href="#catalogo" class="btn-primario">Explorar catálogo</a></div></div>`];
+  destacados.forEach((p) => {
+    const d = descuento(p);
+    slides.push(`<div class="banner-slide"><div class="banner-txt"><h2>${esc(p.nombre)}</h2>
+      <p>${esc(p.categoria)}${d ? ` · ${d}% de descuento` : ""}</p>
+      <div class="banner-oferta"><div class="oferta-precio">S/ ${p.precio.toFixed(2)}<small>Precio oferta</small></div>
+      ${d ? `<div class="oferta-normal">P. Normal: S/ ${Number(p.precio_anterior).toFixed(2)}</div>` : ""}</div>
+      <p style="margin-top:16px"><button type="button" class="btn-primario" data-ver="${p.id}">Ver detalle</button></p></div>
+      <img class="banner-img" src="${esc(urlSegura(p.imagen))}" alt="${esc(p.nombre)}" /></div>`);
+  });
+  slidesEl.innerHTML = slides.join("");
+  dotsEl.replaceChildren();
+  const nodos = [...slidesEl.children];
+  let actual = 0, timer = null;
+  const ir = (i) => {
+    actual = (i + nodos.length) % nodos.length;
+    nodos.forEach((n, k) => n.classList.toggle("activa", k === actual));
+    [...dotsEl.children].forEach((b, k) => b.classList.toggle("activa", k === actual));
+  };
+  nodos.forEach((_, i) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.setAttribute("aria-label", `Ir a la diapositiva ${i + 1}`); b.onclick = () => ir(i);
+    dotsEl.append(b);
+  });
+  ir(0);
+  dotsEl.hidden = nodos.length < 2;
+  const reducido = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const iniciar = () => { if (!reducido && nodos.length > 1 && !timer) timer = setInterval(() => ir(actual + 1), 6000); };
+  const parar = () => { clearInterval(timer); timer = null; };
+  slidesEl.parentElement.addEventListener("mouseenter", parar);
+  slidesEl.parentElement.addEventListener("mouseleave", iniciar);
+  slidesEl.parentElement.addEventListener("focusin", parar);
+  iniciar();
+  slidesEl.addEventListener("click", (e) => {
+    const v = e.target.closest("[data-ver]");
+    if (v) abrirDetalleProducto(Number(v.dataset.ver));
+  });
+}
 
 const NUMERO_WHATSAPP = "51999999999"; // Reemplaza con tu número real en Perú
 const STORAGE_CLIENTE_KEY = "novedades_cliente_v1";
@@ -118,7 +153,7 @@ const detalleBtnAgregar = document.getElementById("detalle-btn-agregar");
 // === 1. IDENTIFICACIÓN DEL CLIENTE (DNI/RUC + CORREO + NOMBRE) ===
 function cargarClienteGuardado() {
   try {
-    const guardado = localStorage.getItem(STORAGE_CLIENTE_KEY);
+    const guardado = sessionStorage.getItem(STORAGE_CLIENTE_KEY);
     if (guardado) {
       clienteActual = JSON.parse(guardado);
     }
@@ -140,8 +175,8 @@ function actualizarUIUsuario() {
     const primerNombre = clienteActual.nombre.trim().split(" ")[0];
     userNombre.textContent = `${primerNombre} · ${clienteActual.docTipo}`;
     carritoClienteBox.innerHTML = `
-      <strong>Cliente:</strong> ${clienteActual.nombre}<br>
-      <strong>${clienteActual.docTipo}:</strong> ${clienteActual.docNumero} · ${clienteActual.email}
+      <strong>Cliente:</strong> ${esc(clienteActual.nombre)}<br>
+      <strong>${esc(clienteActual.docTipo)}:</strong> ${esc(clienteActual.docNumero)} · ${esc(clienteActual.email)}
     `;
   } else {
     btnAbrirAuth.classList.remove("oculto");
@@ -212,26 +247,26 @@ formAuth.addEventListener("submit", (e) => {
     return;
   }
 
-  if (docTipo === "RUC" && docNumero.length !== 11) {
-    authError.textContent = "El RUC debe tener exactamente 11 dígitos.";
+  if (docTipo === "RUC" && !/^(10|20)\d{9}$/.test(docNumero)) {
+    authError.textContent = "El RUC debe tener 11 dígitos y empezar con 10 o 20.";
     authError.classList.remove("oculto");
     return;
   }
 
-  if (!email.includes("@") || !email.includes(".")) {
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || email.length > 160) {
     authError.textContent = "Ingresa un correo electrónico válido.";
     authError.classList.remove("oculto");
     return;
   }
 
   clienteActual = { nombre, docTipo, docNumero, email };
-  localStorage.setItem(STORAGE_CLIENTE_KEY, JSON.stringify(clienteActual));
+  sessionStorage.setItem(STORAGE_CLIENTE_KEY, JSON.stringify(clienteActual));
   actualizarUIUsuario();
   cerrarModalAuth();
 });
 
 btnCerrarSesion.addEventListener("click", () => {
-  localStorage.removeItem(STORAGE_CLIENTE_KEY);
+  sessionStorage.removeItem(STORAGE_CLIENTE_KEY);
   clienteActual = null;
   formAuth.reset();
   actualizarUIUsuario();
@@ -276,14 +311,14 @@ function renderProductos() {
       <article class="card-producto">
         <div class="card-img-wrap" data-ver="${prod.id}">
           <span class="card-stock-pill ${stockInfo.clase}">${stockInfo.texto}</span>
-          <img src="${prod.imagen}" alt="${prod.nombre}" loading="lazy" />
+          <img src="${esc(urlSegura(prod.imagen))}" alt="${esc(prod.nombre)}" loading="lazy" />
         </div>
         <div class="card-body">
-          <span class="card-cat">${prod.categoria}</span>
-          <h3 class="card-titulo" data-ver="${prod.id}">${prod.nombre}</h3>
-          <p class="card-desc">${prod.descripcion}</p>
+          <span class="card-cat">${esc(prod.categoria)}</span>
+          <h3 class="card-titulo" data-ver="${prod.id}">${esc(prod.nombre)}</h3>
+          <p class="card-desc">${esc(prod.descripcion)}</p>
           <div class="card-footer">
-            <span class="card-precio">S/ ${prod.precio.toFixed(2)}</span>
+            <span class="card-precio">${precioHTML(prod)}</span>
             <div class="card-acciones">
               <button class="btn-ver" type="button" data-ver="${prod.id}">Ver detalle</button>
               <button class="btn-agregar" type="button" data-id="${prod.id}" ${prod.stock <= 0 ? "disabled" : ""}>
@@ -305,18 +340,18 @@ function abrirDetalleProducto(id) {
   cantidadDetalle = 1;
 
   const stockInfo = obtenerStockInfo(prod.stock);
-  detalleImg.src = prod.imagen;
-  detalleImg.alt = prod.nombre;
+  armarGaleria(prod);
   detalleCat.textContent = prod.categoria;
   detalleStockBadge.textContent = stockInfo.texto;
   detalleStockBadge.className = `stock-badge ${stockInfo.clase}`;
   detalleTitulo.textContent = prod.nombre;
-  detallePrecio.textContent = `S/ ${prod.precio.toFixed(2)}`;
+  detallePrecio.innerHTML = precioHTML(prod);
+  document.getElementById("detalle-meta").textContent = "Nuevo" + (prod.vendidos > 0 ? ` | ${prod.vendidos} vendidos` : "");
   detalleDesc.textContent = prod.descripcion;
   detalleCantidadEl.textContent = cantidadDetalle;
 
   detalleCaracteristicas.innerHTML = prod.caracteristicas
-    .map((item) => `<li>${item}</li>`)
+    .map((item) => `<li>${esc(item)}</li>`)
     .join("");
 
   detalleBtnAgregar.disabled = prod.stock <= 0;
@@ -327,6 +362,7 @@ function abrirDetalleProducto(id) {
 }
 
 function cerrarDetalleProducto() {
+  detalleVideo.replaceChildren(); // detiene el video al cerrar
   modalDetalle.classList.add("oculto");
   overlayDetalle.classList.add("oculto");
   productoDetalleActual = null;
@@ -380,7 +416,7 @@ function agregarAlCarrito(id, cantidad = 1) {
   const cantidadActualEnCarrito = existente ? existente.cantidad : 0;
 
   if (cantidadActualEnCarrito + cantidad > prod.stock) {
-    alert(`Stock máximo alcanzado: solo tenemos ${prod.stock} unidades de "${prod.nombre}".`);
+    alert(`Stock máximo alcanzado: solo tenemos ${prod.stock} unidades de "${esc(prod.nombre)}".`);
     return;
   }
 
@@ -426,7 +462,7 @@ function actualizarCarrito() {
   itemsCarritoEl.innerHTML = carrito.map((item) => `
     <div class="item-carrito">
       <div class="item-info">
-        <h4>${item.nombre}</h4>
+        <h4>${esc(item.nombre)}</h4>
         <p>S/ ${(item.precio * item.cantidad).toFixed(2)} · (Stock: ${item.stock})</p>
       </div>
       <div class="item-controles">
@@ -473,32 +509,58 @@ document.getElementById("btn-abrir-carrito").addEventListener("click", abrirCarr
 document.getElementById("btn-cerrar-carrito").addEventListener("click", cerrarCarrito);
 overlayCarrito.addEventListener("click", cerrarCarrito);
 
-document.getElementById("btn-enviar-whatsapp").addEventListener("click", () => {
+document.getElementById("btn-enviar-whatsapp").addEventListener("click", async (ev) => {
   if (carrito.length === 0) {
     alert("Agrega al menos un producto antes de enviar tu pedido.");
     return;
   }
 
+  const btn = ev.currentTarget;
+  const ventana = window.open("", "_blank");
+  btn.disabled = true;
+  let pedidoId;
+  try {
+    pedidoId = await API.crearPedido(clienteActual, carrito);
+  } catch (err) {
+    if (ventana) ventana.close();
+    btn.disabled = false;
+    alert("No se pudo registrar el pedido: " + (err.message || "intenta de nuevo") + ". Actualizamos el stock.");
+    productos = await API.listarProductos(); carrito = []; renderProductos(); actualizarCarrito();
+    return;
+  }
+  btn.disabled = false;
+
   const datosCliente = clienteActual
-    ? `*Cliente:* ${clienteActual.nombre}\n*${clienteActual.docTipo}:* ${clienteActual.docNumero}\n*Correo:* ${clienteActual.email}`
+    ? `*Cliente:* ${esc(clienteActual.nombre)}\n*${esc(clienteActual.docTipo)}:* ${esc(clienteActual.docNumero)}\n*Correo:* ${clienteActual.email}`
     : `*Cliente:* Invitado`;
 
-  let mensaje = `Hola *novedades*, quisiera realizar el siguiente pedido:\n\n${datosCliente}\n\n*Detalle del pedido:*\n`;
+  let mensaje = `Hola *novedades*, quisiera confirmar mi pedido *#${pedidoId}*:\n\n${datosCliente}\n\n*Detalle del pedido:*\n`;
   let subtotal = 0;
 
   carrito.forEach((item) => {
     const totalItem = item.precio * item.cantidad;
     subtotal += totalItem;
-    mensaje += `• ${item.nombre} (x${item.cantidad}) - S/ ${totalItem.toFixed(2)}\n`;
+    mensaje += `• ${esc(item.nombre)} (x${item.cantidad}) - S/ ${totalItem.toFixed(2)}\n`;
   });
 
   mensaje += `\n*Subtotal: S/ ${subtotal.toFixed(2)}*\nEnvío: A coordinar (Lima / Provincia)`;
 
   const url = `https://wa.me/${NUMERO_WHATSAPP}?text=${encodeURIComponent(mensaje)}`;
-  window.open(url, "_blank");
+  if (ventana) ventana.location.href = url;
+  carrito = [];
+  productos = await API.listarProductos();
+  renderProductos(); actualizarCarrito(); cerrarCarrito();
 });
 
 // Inicializar tienda
-cargarClienteGuardado();
-renderProductos();
-actualizarCarrito();
+(async () => {
+  try {
+    productos = await API.listarProductos();
+  } catch (e) {
+    gridProductos.innerHTML = '<p style="color: var(--muted);">No pudimos cargar el catálogo. Intenta de nuevo en unos minutos.</p>';
+  }
+  cargarClienteGuardado();
+  renderBanner();
+  renderProductos();
+  actualizarCarrito();
+})();
