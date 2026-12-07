@@ -2,6 +2,9 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://*.supabase.co; frame-src https://www.youtube-nocookie.com; media-src https:; object-src 'none'; base-uri 'self'; form-action 'self'" />
+  <meta name="description" content="Novedades: productos para hogar y cocina con envíos a todo el Perú y garantía." />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Novedades — Lo último, lo mejor, lo tuyo</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -43,16 +46,9 @@
   </header>
 
   <!-- Portada principal -->
-  <section class="hero">
-    <div class="container hero-content">
-      <span class="tag">Lo último, lo mejor, lo tuyo · Envíos a Todo el Perú</span>
-      <h1>Novedades prácticas y de tendencia para tu día a día</h1>
-      <p>Tienda 100 % virtual con productos seleccionados para hogar, cocina, auto e infantil. Consulta stock en tiempo real y pide con garantía.</p>
-      <div class="hero-actions">
-        <a href="#catalogo" class="btn-primario">Explorar catálogo</a>
-        <a href="#garantia" class="btn-secundario">Garantía y envíos</a>
-      </div>
-    </div>
+  <section class="banner" aria-roledescription="carrusel" aria-label="Ofertas destacadas">
+    <div id="banner-slides" class="banner-slides"></div>
+    <div id="banner-dots" class="banner-dots"></div>
   </section>
 
   <!-- Beneficios / Confianza -->
@@ -92,9 +88,11 @@
 
         <div class="filtros" id="filtros-categorias">
           <button class="filtro-btn activo" type="button" data-categoria="Todos">Todos</button>
-          <button class="filtro-btn" type="button" data-categoria="Hogar">Hogar y Cocina</button>
-          <button class="filtro-btn" type="button" data-categoria="Autos">Autos</button>
-          <button class="filtro-btn" type="button" data-categoria="Infantil">Infantil</button>
+          <button class="filtro-btn" type="button" data-categoria="Hogar">Hogar</button>
+          <button class="filtro-btn" type="button" data-categoria="Cocina">Cocina</button>
+          <button class="filtro-btn" type="button" data-categoria="Limpieza">Limpieza</button>
+          <button class="filtro-btn" type="button" data-categoria="Organización">Organización</button>
+          <button class="filtro-btn" type="button" data-categoria="Bienestar">Bienestar</button>
         </div>
       </div>
     </div>
@@ -157,7 +155,8 @@
 
     <div class="detalle-grid">
       <div class="detalle-img-wrap">
-        <img id="detalle-img" src="" alt="" />
+        <div id="detalle-thumbs" class="detalle-thumbs"></div>
+        <div class="detalle-stage"><img id="detalle-img" src="" alt="" /><div id="detalle-video" class="detalle-video oculto"></div></div>
       </div>
 
       <div class="detalle-info">
@@ -166,12 +165,13 @@
           <span id="detalle-stock-badge" class="stock-badge">En stock</span>
         </div>
 
+        <p id="detalle-meta" class="detalle-meta"></p>
         <h3 id="detalle-titulo">Nombre del producto</h3>
         <p id="detalle-precio" class="detalle-precio">S/ 0.00</p>
         <p id="detalle-desc" class="detalle-desc"></p>
 
         <div class="detalle-specs-box">
-          <h4>Características principales</h4>
+          <h4>Lo que tienes que saber de este producto</h4>
           <ul id="detalle-caracteristicas" class="detalle-lista"></ul>
         </div>
 
@@ -226,6 +226,9 @@
     </div>
   </footer>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+  <script src="config.js"></script>
+  <script src="api.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
